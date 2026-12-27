@@ -21,8 +21,9 @@ npm start               # http://localhost:3000
 ## Estructura
 
 ```
-server/   API y archivos estáticos (Node, SQLite)
+server/   API y archivos estáticos (Node)
   index.js      rutas y cabeceras de seguridad
+  db.js         SQLite en local, Turso en la nube
   tmdb.js       consultas al catálogo, con caché de una hora
   cuentas.js    registro, sesiones y límite de intentos
   videoteca.js  listas y filtros de cada usuario
@@ -33,13 +34,15 @@ public/   Interfaz (JavaScript y CSS sin compilar)
 test/     Pruebas de la API
 ```
 
-## Publicarlo
+## Publicarlo gratis
 
-GitHub guarda el código, pero **GitHub Pages no sirve para ejecutarlo**: solo admite páginas estáticas y CinePro necesita su servidor para las cuentas. Usa un hosting con Node y:
+GitHub guarda el código, pero **GitHub Pages no puede ejecutarlo**: solo admite páginas estáticas y CinePro necesita su servidor. Con [Render](https://render.com) y [Turso](https://turso.tech) sale a 0 € para un grupo pequeño:
 
-1. Define `TMDB_API_KEY` en las variables de entorno.
-2. Pon `DB_PATH` en un disco persistente. Sin él, las cuentas se borran en cada despliegue.
-3. Usa HTTPS, para que la cookie de sesión viaje cifrada.
+1. **Turso:** crea una base de datos en Europa. Copia su URL (`libsql://...`) y crea un token de lectura y escritura.
+2. **Render:** entra con GitHub, pulsa **New > Blueprint** y elige este repositorio. `render.yaml` ya trae la configuración.
+3. Rellena las tres variables que pide: `TMDB_API_KEY`, `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`.
+
+El plan gratuito de Render se duerme tras 15 minutos sin visitas, y la primera visita puede tardar hasta un minuto. Las cuentas están en Turso y no se pierden.
 
 ## Créditos
 

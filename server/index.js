@@ -7,6 +7,12 @@ import { fileURLToPath } from 'node:url'
 const raiz = fileURLToPath(new URL('..', import.meta.url))
 if (existsSync(join(raiz, '.env'))) process.loadEnvFile(join(raiz, '.env'))
 
+// El disco de Render se vacía en cada parada: arrancar sin Turso borraría las cuentas sin avisar
+if (process.env.RENDER && !process.env.TURSO_DATABASE_URL) {
+  console.error('Falta TURSO_DATABASE_URL. Sin ella se perderían las cuentas cada vez que Render se duerme.')
+  process.exit(1)
+}
+
 // Import dinámico: db.js y tmdb.js leen variables que acaba de cargar el .env
 const { ErrorHttp } = await import('./errores.js')
 const tmdb = await import('./tmdb.js')
@@ -27,11 +33,14 @@ const SEGURIDAD = {
     "frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 }
 
-const conSesion = (accion) => (c) => {
+const conSesion = (accion) => async (c) => {
+  c.usuario = await cuentas.usuarioDe(c.req)
   if (!c.usuario) throw new ErrorHttp(401, 'Inicia sesión para guardar títulos.')
   return accion(c)
 }
-const perfil = (u) => ({ usuario: { nombre: u.nombre, filtros: u.filtros }, guardados: videoteca.guardadosDe(u.id) })
+const perfil = async (u) => (u
+  ? { usuario: { nombre: u.nombre, filtros: u.filtros }, guardados: await videoteca.guardadosDe(u.id) }
+  : { usuario: null, guardados: [] })
 const conCookie = (c, { cookie, usuario }) => {
   c.res.setHeader('Set-Cookie', cookie)
   return perfil(usuario)
@@ -44,12 +53,12 @@ const RUTAS = [
   ['GET', /^\/api\/explorar$/, (c) => tmdb.explorar(c.url.searchParams)],
   ['GET', /^\/api\/titulo\/(movie|tv)\/(\d{1,9})$/, (c) => tmdb.titulo(c.p[1], c.p[2])],
   ['GET', /^\/api\/persona\/(\d{1,9})$/, (c) => tmdb.quien(c.p[1])],
-  ['GET', /^\/api\/yo$/, (c) => (c.usuario ? perfil(c.usuario) : { usuario: null, guardados: [] })],
+  ['GET', /^\/api\/yo$/, async (c) => perfil(await cuentas.usuarioDe(c.req))],
   ['POST', /^\/api\/registro$/, async (c) => conCookie(c, await cuentas.registrar(c.cuerpo, c))],
   ['POST', /^\/api\/entrar$/, async (c) => conCookie(c, await cuentas.entrar(c.cuerpo, c))],
-  ['POST', /^\/api\/salir$/, (c) => { c.res.setHeader('Set-Cookie', cuentas.salir(c.req, c)); return {} }],
+  ['POST', /^\/api\/salir$/, async (c) => { c.res.setHeader('Set-Cookie', await cuentas.salir(c.req, c)); return {} }],
   ['PUT', /^\/api\/guardados\/(movie|tv)\/(\d{1,9})$/, conSesion((c) => videoteca.marcar(c.usuario.id, c.p[1], Number(c.p[2]), c.cuerpo))],
-  ['PUT', /^\/api\/filtros$/, conSesion((c) => { videoteca.guardarFiltros(c.usuario.id, c.cuerpo); return {} })],
+  ['PUT', /^\/api\/filtros$/, conSesion(async (c) => { await videoteca.guardarFiltros(c.usuario.id, c.cuerpo); return {} })],
 ]
 
 async function leerCuerpo(req) {
@@ -73,7 +82,7 @@ async function api(req, res, url) {
     if (!p) continue
     const cuerpo = metodo === 'GET' ? null : await leerCuerpo(req)
     const segura = req.headers['x-forwarded-proto'] === 'https'
-    const datos = await accion({ req, res, url, p, cuerpo, segura, ip: req.socket.remoteAddress, usuario: cuentas.usuarioDe(req) })
+    const datos = await accion({ req, res, url, p, cuerpo, segura, ip: req.socket.remoteAddress })
     return responderJson(res, 200, datos)
   }
   throw new ErrorHttp(404, 'Ruta no encontrada.')

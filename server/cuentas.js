@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { db } from './db.js'
+import { consultar } from './db.js'
 import { ErrorHttp } from './errores.js'
 
 const cifrar = promisify(scrypt)
@@ -40,10 +40,10 @@ function leerCredenciales({ nombre, clave }) {
   return { nombre: nombre.trim().normalize('NFC'), clave }
 }
 
-function abrirSesion(usuarioId, segura) {
+async function abrirSesion(usuarioId, segura) {
   const token = randomBytes(32).toString('base64url')
-  db.prepare('DELETE FROM sesiones WHERE caduca < ?').run(Date.now())
-  db.prepare('INSERT INTO sesiones VALUES (?, ?, ?)').run(sha(token), usuarioId, Date.now() + DURACION)
+  await consultar('DELETE FROM sesiones WHERE caduca < ?', Date.now())
+  await consultar('INSERT INTO sesiones VALUES (?, ?, ?)', sha(token), usuarioId, Date.now() + DURACION)
   return cookie(token, DURACION / 1000, segura)
 }
 
@@ -57,34 +57,33 @@ export async function registrar(cuerpo, { segura }) {
   if (!/^[\p{L}\p{N}_. -]{3,24}$/u.test(nombre)) throw new ErrorHttp(400, 'El usuario debe tener de 3 a 24 letras o números.')
   if (clave.length < 8 || clave.length > 200) throw new ErrorHttp(400, 'La contraseña debe tener al menos 8 caracteres.')
   const hash = await crearClave(clave)
-  const { changes, lastInsertRowid } = db
-    .prepare('INSERT INTO usuarios (nombre, clave) VALUES (?, ?) ON CONFLICT DO NOTHING')
-    .run(nombre, hash)
-  if (!changes) throw new ErrorHttp(409, 'Ese usuario ya existe. Elige otro o inicia sesión.')
-  return { cookie: abrirSesion(lastInsertRowid, segura), usuario: { id: lastInsertRowid, nombre, filtros: '' } }
+  const [u] = await consultar('INSERT INTO usuarios (nombre, clave) VALUES (?, ?) ON CONFLICT (nombre) DO NOTHING RETURNING id, nombre, filtros', nombre, hash)
+  if (!u) throw new ErrorHttp(409, 'Ese usuario ya existe. Elige otro o inicia sesión.')
+  return { cookie: await abrirSesion(u.id, segura), usuario: u }
 }
 
 export async function entrar(cuerpo, { segura, ip }) {
   const { nombre, clave } = leerCredenciales(cuerpo)
   const id = `${ip}|${nombre.toLowerCase()}`
   frenar(id)
-  const u = db.prepare('SELECT * FROM usuarios WHERE nombre = ?').get(nombre)
+  const [u] = await consultar('SELECT * FROM usuarios WHERE nombre = ?', nombre)
   const vale = await comprobarClave(clave.slice(0, 200), u?.clave ?? claveFalsa)
   if (!u || !vale) throw new ErrorHttp(401, 'Usuario o contraseña incorrectos.')
   intentos.delete(id)
-  return { cookie: abrirSesion(u.id, segura), usuario: u }
+  return { cookie: await abrirSesion(u.id, segura), usuario: u }
 }
 
-export function salir(req, { segura }) {
+export async function salir(req, { segura }) {
   const token = leerToken(req)
-  if (token) db.prepare('DELETE FROM sesiones WHERE hash = ?').run(sha(token))
+  if (token) await consultar('DELETE FROM sesiones WHERE hash = ?', sha(token))
   return cookie('', 0, segura)
 }
 
-export function usuarioDe(req) {
+export async function usuarioDe(req) {
   const token = leerToken(req)
   if (!token) return null
-  return db
-    .prepare('SELECT u.id, u.nombre, u.filtros FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.hash = ? AND s.caduca > ?')
-    .get(sha(token), Date.now()) ?? null
+  const [u] = await consultar(
+    'SELECT u.id, u.nombre, u.filtros FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.hash = ? AND s.caduca > ?',
+    sha(token), Date.now())
+  return u ?? null
 }

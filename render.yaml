@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: cinepro
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: node --version
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: TMDB_API_KEY
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 
 process.env.DB_PATH = ':memory:'
 process.env.TMDB_API_KEY = 'prueba'
+// Las pruebas nunca tocan una base de datos real: solo vale el Turso simulado de turso.test.js
+if (process.env.TURSO_AUTH_TOKEN !== 'secreto') process.env.TURSO_DATABASE_URL = ''
 
 // TMDB simulado: los tests no salen a internet
 const red = globalThis.fetch

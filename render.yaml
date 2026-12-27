@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: cinepro
+    name: cinepro-mario
     runtime: node
     plan: free
     region: frankfurt

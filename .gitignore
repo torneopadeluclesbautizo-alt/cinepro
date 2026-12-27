@@ -1,0 +1,6 @@
+.env
+datos/
+node_modules/
+# Versión antigua en Streamlit: lleva la clave de TMDB escrita dentro, no subir
+buscador.py
+usuarios_cinepro.json

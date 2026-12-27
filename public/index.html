@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CinePro</title>
+  <meta name="description" content="Busca películas y series, mira dónde verlas en España y guarda tu propia videoteca.">
+  <meta name="theme-color" content="#0b1c1f">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fuentes/sofia-cond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fuentes/sofia.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/piezas.css">
+  <link rel="stylesheet" href="/css/paginas.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="progreso" id="progreso" hidden></div>
+  <div class="fondo" id="fondo" aria-hidden="true"></div>
+
+  <header class="cabecera" id="cabecera">
+    <a class="marca" href="/" aria-label="CinePro, inicio">
+      <span class="marca-cajas" aria-hidden="true"><i></i><i></i><i></i></span>CinePro
+    </a>
+    <nav class="nav" id="nav" aria-label="Principal"></nav>
+    <form class="buscador" id="buscador" role="search" action="/buscar">
+      <label class="oculto" for="q">Buscar películas, series y personas</label>
+      <input id="q" name="q" type="search" placeholder="Película, serie o persona" autocomplete="off" spellcheck="false" maxlength="120">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <div class="cuenta" id="cuenta"></div>
+  </header>
+
+  <main id="contenido" tabindex="-1"></main>
+
+  <footer class="pie">
+    <p>CinePro, por Mario Cortes Soto</p>
+    <p>Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB. Los datos de plataformas son de JustWatch.</p>
+  </footer>
+
+  <dialog class="acceso" id="acceso" aria-labelledby="acceso-titulo"></dialog>
+  <dialog class="cine" id="cine" aria-label="Tráiler"></dialog>
+  <div class="avisos" id="avisos" role="status"></div>
+  <noscript>CinePro necesita JavaScript para funcionar.</noscript>
+</body>
+</html>

@@ -55,6 +55,13 @@ export function estanteria(raiz, items, { alAbrir, principal, numerada, botones,
     yaAbierto = null
   }
 
+  // Pasar el dedo por los lomos los va abriendo, como al repasar una estantería
+  raiz.onpointermove = (e) => {
+    if (e.pointerType === 'mouse') return
+    const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.puesto')
+    if (p && raiz.contains(p)) abrir(p)
+  }
+
   const mirar = new ResizeObserver(colocar)
   mirar.observe(raiz)
   colocar()

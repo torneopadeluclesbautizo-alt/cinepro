@@ -6,6 +6,7 @@ Buscador de películas y series en tiempo real, con videoteca personal. Los tít
 - **Explorar** por plataforma, género, años, nota y orden.
 - **Fichas** con tráiler, dónde verla en España, reparto, saga, temporadas y títulos parecidos.
 - **Cuentas** con pendientes, favoritas y vistas. También se guardan los últimos filtros.
+- **Se instala como app** en móvil y ordenador, y abre al instante aunque el servidor esté dormido.
 
 ## Ponerlo en marcha
 

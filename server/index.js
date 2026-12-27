@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,7 +23,7 @@ const videoteca = await import('./videoteca.js')
 const PUBLICO = join(raiz, 'public')
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 }
 const SEGURIDAD = {
   'X-Content-Type-Options': 'nosniff',
@@ -93,8 +94,26 @@ function responderJson(res, estado, datos) {
   res.end(JSON.stringify(datos))
 }
 
+/** El service worker lleva dentro la lista de archivos de la app y una huella de su contenido. */
+async function serviceWorker() {
+  const nombres = (await readdir(PUBLICO, { recursive: true, withFileTypes: true }))
+    .filter((f) => f.isFile() && f.name !== 'sw.js')
+    .map((f) => join(f.parentPath, f.name).slice(PUBLICO.length).replaceAll('\\', '/'))
+    .sort()
+  const huella = createHash('sha256')
+  for (const n of [...nombres, '/sw.js']) huella.update(n).update(await readFile(join(PUBLICO, n)))
+  const archivos = nombres.map((n) => (n === '/index.html' ? '/' : n))
+  return (await readFile(join(PUBLICO, 'sw.js'), 'utf8'))
+    .replace('__VERSION__', huella.digest('hex').slice(0, 12))
+    .replace("['__ARCHIVOS__']", JSON.stringify(archivos))
+}
+
 async function estatico(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') throw new ErrorHttp(405, 'Método no permitido.')
+  if (url.pathname === '/sw.js') {
+    res.writeHead(200, { 'Content-Type': MIME['.js'], 'Cache-Control': 'no-cache' })
+    return res.end(await serviceWorker())
+  }
   let ruta
   try {
     ruta = normalize(decodeURIComponent(url.pathname))

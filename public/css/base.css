@@ -27,9 +27,9 @@ body {
 }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { scrollbar-gutter: stable; scrollbar-color: #7b8a8c transparent; -webkit-text-size-adjust: 100%; }
+html { scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; scrollbar-color: #7b8a8c transparent; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; background: var(--suelo); color: var(--texto); font: 400 1.0625rem/1.55 var(--texto-f); accent-color: var(--luz); caret-color: var(--luz); }
-main { flex: 1; position: relative; padding-top: 5.5rem; }
+main { flex: 1; position: relative; padding-top: calc(5.5rem + env(safe-area-inset-top)); }
 main:focus { outline: none; }
 ::selection { background: var(--luz); color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--luz); outline-offset: 3px; }
@@ -67,7 +67,7 @@ button { cursor: pointer; }
   linear-gradient(to bottom, color-mix(in oklch, var(--suelo) 75%, transparent), transparent 9rem); }
 
 /* ---------- Cabecera ---------- */
-.cabecera { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.5rem); padding: .875rem var(--margen); }
+.cabecera { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.5rem); padding: calc(.875rem + env(safe-area-inset-top)) var(--margen) .875rem; }
 .cabecera::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--suelo); border-bottom: 1px solid var(--linea); opacity: 0; transition: opacity .3s; }
 .cabecera.solida::before { opacity: 1; }
 .marca { display: flex; align-items: center; gap: .625rem; font: 900 1.875rem/1 var(--lomo-f); }
@@ -90,7 +90,7 @@ button { cursor: pointer; }
 .buscador kbd { position: absolute; right: .75rem; top: 50%; translate: 0 -50%; padding: 0 .5rem; border: 1px solid var(--linea); border-radius: .25rem; font: 600 .875rem/1.5 var(--texto-f); color: var(--tenue); pointer-events: none; }
 .buscador input:focus ~ kbd, .buscador input:not(:placeholder-shown) ~ kbd { display: none; }
 .yo { width: 2.875rem; height: 2.875rem; border: 0; border-radius: .375rem; background: var(--luz); color: var(--tinta); font: 900 1.625rem/1 var(--lomo-f); anchor-name: --yo; }
-.menu { position: fixed; inset: 4.5rem var(--margen) auto auto; margin: 0; padding: .5rem; min-width: 13rem; border: 1px solid var(--linea); border-radius: .5rem; background: var(--alzado); color: var(--texto); box-shadow: 0 1rem 2.5rem -.5rem rgb(0 0 0 / .6); }
+.menu { position: fixed; inset: calc(4.5rem + env(safe-area-inset-top)) var(--margen) auto auto; margin: 0; padding: .5rem; min-width: 13rem; border: 1px solid var(--linea); border-radius: .5rem; background: var(--alzado); color: var(--texto); box-shadow: 0 1rem 2.5rem -.5rem rgb(0 0 0 / .6); }
 .menu > * { display: block; width: 100%; padding: .625rem .75rem; border: 0; border-radius: .25rem; background: none; text-align: left; }
 .menu a:hover, .menu button:hover { background: var(--linea); }
 
@@ -101,12 +101,20 @@ button { cursor: pointer; }
 .pie { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3rem; margin-top: 6rem; padding: 2rem var(--margen); border-top: 1px solid var(--linea); color: var(--tenue); font-size: .9375rem; }
 
 @media (max-width: 760px) {
-  main { padding-top: 4.75rem; }
-  .cabecera { gap: .75rem; padding-block: .625rem; }
+  main { padding-top: calc(4.75rem + env(safe-area-inset-top)); }
+  .cabecera { gap: .75rem; padding-block: calc(.625rem + env(safe-area-inset-top)) .625rem; }
   .marca { font-size: 0; gap: 0; }
   .nav { position: fixed; z-index: 20; inset: auto 0 0; gap: 0; padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom)); background: var(--suelo); border-top: 1px solid var(--linea); }
   .nav a { flex: 1; flex-direction: column; gap: .125rem; padding: .375rem; font-size: .8125rem; }
   .nav .icono { display: block; }
   .buscador kbd { display: none; }
   .pie { margin-top: 4rem; padding-bottom: 6.5rem; }
+}
+
+/* ---------- Como aplicación ---------- */
+.instalada .instalar { display: none; }
+.instalada body { overscroll-behavior-y: none; }
+a, button, label { touch-action: manipulation; }
+@media (hover: none) {
+  .cabecera, .nav, .tarjeta, .estanteria { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }

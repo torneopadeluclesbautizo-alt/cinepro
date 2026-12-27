@@ -1,5 +1,6 @@
 import { html, icono, teñir } from './ui.js'
-import { cargarSesion, pedirAcceso, pintarMarcas, salir, sesion } from './sesion.js'
+import './instalar.js'
+import { cargarSesion, pedirAcceso, pintarMarcas, recuperarCopia, salir, sesion } from './sesion.js'
 import * as inicio from './vistas/inicio.js'
 import * as explorar from './vistas/explorar.js'
 import * as buscar from './vistas/buscar.js'
@@ -158,7 +159,7 @@ function pintarCuenta() {
   const u = sesion.usuario
   cuenta.innerHTML = html`${u
     ? html`<button type="button" class="yo" popovertarget="menu-cuenta" aria-label="Cuenta de ${u.nombre}">${u.nombre[0].toUpperCase()}</button>
-      <div id="menu-cuenta" popover class="menu"><strong>${u.nombre}</strong><a href="/videoteca">Mi videoteca</a><button type="button" id="salir">Cerrar sesión</button></div>`
+      <div id="menu-cuenta" popover class="menu"><strong>${u.nombre}</strong><a href="/videoteca">Mi videoteca</a><button type="button" class="instalar">Instalar la app</button><button type="button" id="salir">Cerrar sesión</button></div>`
     : html`<button type="button" class="boton" id="entrar">Entrar</button>`}`
 }
 cuenta.addEventListener('click', (e) => {
@@ -172,5 +173,8 @@ document.addEventListener('sesion', () => {
   quienEra = sesion.usuario?.nombre
 })
 
-await cargarSesion().catch(pintarCuenta)
+// Con copia se arranca ya; sin ella se espera un momento a saber quién es, pero no a que despierte el servidor
+const alDia = cargarSesion().catch(() => { if (!cuenta.firstElementChild) pintarCuenta() })
+if (!recuperarCopia()) await Promise.race([alDia, new Promise((ok) => setTimeout(ok, 1500))])
+if (!cuenta.firstElementChild) pintarCuenta()
 ir(location.href, { historia: 'replace' })

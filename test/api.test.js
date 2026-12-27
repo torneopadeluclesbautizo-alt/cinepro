@@ -93,3 +93,11 @@ test('los filtros de explorar llegan bien a TMDB', async () => {
   assert.equal(p.get('vote_average.gte'), '7')
   assert.equal(datos.paginas, 500)
 })
+
+test('el service worker lista archivos que existen y no guarda la sesión', async () => {
+  const sw = await (await fetch(`${base}/sw.js`)).text()
+  const archivos = JSON.parse(sw.match(/const ARCHIVOS = (.*)/)[1])
+  assert.match(sw, /VERSION = '[0-9a-f]{12}'/)
+  assert.ok(archivos.includes('/') && archivos.includes('/js/app.js') && !archivos.includes('/sw.js'))
+  for (const a of archivos) assert.equal((await fetch(base + a)).status, 200, a)
+})

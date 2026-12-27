@@ -6,12 +6,31 @@ export const sesion = { usuario: null, guardados: new Map() }
 const ref = (x) => `${x.tipo}:${x.id}`
 let alEntrar = null
 
+// Copia en el dispositivo: la videoteca sale al instante aunque el servidor esté dormido o no haya red
+const COPIA = 'cinepro-sesion'
+function copiar() {
+  try {
+    if (sesion.usuario) localStorage.setItem(COPIA, JSON.stringify({ usuario: sesion.usuario, guardados: [...sesion.guardados.values()] }))
+    else localStorage.removeItem(COPIA)
+  } catch {} // Sin espacio o en modo privado: se sigue sin copia
+}
+export function recuperarCopia() {
+  try {
+    const copia = JSON.parse(localStorage.getItem(COPIA))
+    if (copia) recibir(copia)
+    return !!copia
+  } catch {
+    return false
+  }
+}
+
 function recibir({ usuario, guardados }) {
   sesion.usuario = usuario
   sesion.guardados = new Map(guardados.map((x) => [ref(x), x]))
   anunciar()
 }
 const anunciar = () => {
+  copiar()
   pintarMarcas(document)
   document.dispatchEvent(new Event('sesion'))
 }

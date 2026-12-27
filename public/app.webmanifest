@@ -1,0 +1,21 @@
+{
+  "name": "CinePro",
+  "short_name": "CinePro",
+  "description": "Busca películas y series y guarda tu videoteca",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#00191b",
+  "theme_color": "#00191b",
+  "icons": [
+    { "src": "/iconos/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/iconos/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mi videoteca", "url": "/videoteca" },
+    { "name": "Explorar", "url": "/explorar" }
+  ]
+}

@@ -123,3 +123,14 @@ dialog .cerrar { position: absolute; top: 1rem; right: 1rem; }
 .avisos p { display: flex; align-items: center; gap: .75rem; padding: .75rem 1.125rem; border-radius: .375rem; background: var(--texto); color: var(--tinta); font-weight: 600; pointer-events: auto; animation: subir .45s var(--salida); }
 .avisos button { padding: .25rem; border: 0; background: none; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 760px) { .avisos { bottom: 5.5rem; } .acceso { padding: 1.5rem; } }
+
+/* ---------- Táctil ---------- */
+@media (hover: none) {
+  /* Sin ratón la caja de una tarjeta no gira: plana, ahorra varias capas de la gráfica por carátula */
+  .tarjeta .caja { perspective: none; }
+  .tarjeta .caja-3d { transform-style: flat; }
+  .tarjeta .caja-lomo { display: none; }
+  .tarjeta > a { transition: scale .25s var(--salida); }
+  .tarjeta > a:active { scale: .96; }
+  .puesto > a { touch-action: pan-y; }
+}
